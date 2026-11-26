@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NaijaHomes — Houses for Sale in Nigeria</title>
+<meta name="description" content="NaijaHomes lists houses for sale across Nigeria. Browse approved houses and enquire on WhatsApp.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#" data-nav="browse">Naija<span>Homes</span></a>
+    <nav class="main-nav">
+      <button type="button" class="nav-btn is-active" data-nav="browse">Browse</button>
+      <button type="button" class="nav-btn" data-nav="sell">Sell a House</button>
+      <button type="button" class="nav-btn" data-nav="manage">Manage</button>
+    </nav>
+  </div>
+</header>
+
+<div id="demo-notice" class="demo-notice" hidden>
+  Supabase is not connected yet — this site is running in local demo mode. Listings you add are saved only in this browser.
+</div>
+
+<main>
+
+  <!-- ============ BROWSE VIEW ============ -->
+  <section id="view-browse" class="view">
+    <div class="hero">
+      <img class="hero-img" src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="A house for sale">
+      <div class="hero-overlay">
+        <h1>Houses for Sale in Nigeria</h1>
+        <p>Approved houses only. No payment on this site — enquire on WhatsApp and inspect before you pay anything.</p>
+        <div class="hero-search">
+          <input type="search" id="filter-search" placeholder="Search by area or city — e.g. Lekki, Enugu, Maitama">
+          <button type="button" id="hero-search-btn">Search</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <form id="filters" class="filters">
+        <label>
+          City
+          <select id="filter-city">
+            <option value="">All cities</option>
+          </select>
+        </label>
+        <label>
+          House type
+          <select id="filter-type">
+            <option value="">All types</option>
+            <option value="duplex">Duplex</option>
+            <option value="bungalow">Bungalow</option>
+            <option value="terrace">Terrace</option>
+            <option value="detached">Detached</option>
+            <option value="semi-detached">Semi-detached</option>
+            <option value="maisonette">Maisonette</option>
+          </select>
+        </label>
+        <label>
+          Max price (₦)
+          <input type="number" id="filter-max-price" min="0" step="1000000" placeholder="No limit">
+        </label>
+        <label>
+          Min bedrooms
+          <select id="filter-min-beds">
+            <option value="">Any</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+          </select>
+        </label>
+        <button type="button" id="filters-clear" class="btn btn-light">Clear filters</button>
+      </form>
+
+      <p id="browse-count" class="browse-count"></p>
+      <div id="houses-grid" class="grid"></div>
+
+      <div id="browse-empty" class="empty-state" hidden>
+        <h2>No houses listed yet — check back soon</h2>
+        <p>New approved houses will appear here. You can also ask us on WhatsApp what is coming.</p>
+        <a class="btn btn-whatsapp" href="https://wa.me/2347069329725?text=Hello%20NaijaHomes%2C%20I%20am%20looking%20for%20a%20house%20to%20buy%20in%20Nigeria." target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+      <div id="browse-noresults" class="empty-state" hidden>
+        <h2>No houses match those filters</h2>
+        <p>Try a different city, type, or price.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DETAIL VIEW ============ -->
+  <section id="view-detail" class="view" hidden>
+    <div class="container">
+      <button type="button" class="btn btn-light back-btn" data-nav="browse">← Back to houses</button>
+      <div id="detail-content"></div>
+    </div>
+    <div id="detail-whatsapp-bar" class="sticky-bar" hidden>
+      <a id="detail-whatsapp-link" class="btn btn-whatsapp btn-block" href="#" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- ============ SELL VIEW ============ -->
+  <section id="view-sell" class="view" hidden>
+    <div class="container narrow">
+      <h1>Sell a House</h1>
+      <p class="lead">Fill this form to submit your house. Every submission is checked first — your house goes public only after approval.</p>
+
+      <form id="sell-form" class="form">
+        <h2>Your details</h2>
+        <label>Your name (owner or agent) *
+          <input type="text" name="seller_name" required>
+        </label>
+        <label>Your phone / WhatsApp number *
+          <input type="tel" name="seller_phone" required>
+        </label>
+
+        <h2>House details</h2>
+        <label>House title *
+          <input type="text" name="title" placeholder="e.g. 4 Bedroom Fully Detached Duplex with BQ" required>
+        </label>
+        <label>Price (₦) *
+          <input type="number" name="price" min="1" step="any" required>
+        </label>
+        <div class="form-row">
+          <label>City *
+            <input type="text" name="city" placeholder="e.g. Lagos" required>
+          </label>
+          <label>State *
+            <input type="text" name="state" placeholder="e.g. Lagos State" required>
+          </label>
+        </div>
+        <label>Area / neighbourhood
+          <input type="text" name="area" placeholder="e.g. Lekki Phase 1">
+        </label>
+        <div class="form-row">
+          <label>Bedrooms
+            <input type="number" name="beds" min="0" step="1">
+          </label>
+          <label>Bathrooms
+            <input type="number" name="baths" min="0" step="1">
+          </label>
+        </div>
+        <div class="form-row">
+          <label>Toilets
+            <input type="number" name="toilets" min="0" step="1">
+          </label>
+          <label>Land size (sqm)
+            <input type="number" name="land_sqm" min="0" step="any">
+          </label>
+        </div>
+        <label>House type
+          <select name="house_type">
+            <option value="duplex">Duplex</option>
+            <option value="bungalow">Bungalow</option>
+            <option value="terrace">Terrace</option>
+            <option value="detached">Detached</option>
+            <option value="semi-detached">Semi-detached</option>
+            <option value="maisonette">Maisonette</option>
+          </select>
+        </label>
+
+        <h2>Documents available</h2>
+        <div class="checkbox-group">
+          <label class="check"><input type="checkbox" name="doc_c_of_o"> C of O</label>
+          <label class="check"><input type="checkbox" name="doc_deed"> Deed of Assignment</label>
+          <label class="check"><input type="checkbox" name="doc_survey"> Survey Plan</label>
+          <label class="check"><input type="checkbox" name="doc_building_plan"> Building Plan</label>
+        </div>
+
+        <label>Features (one per line, or separated by commas)
+          <textarea name="features" rows="4" placeholder="Boys quarters&#10;All rooms en-suite&#10;Fitted kitchen&#10;POP ceilings"></textarea>
+        </label>
+        <label>Description
+          <textarea name="description" rows="5" placeholder="Describe the house, the area, and anything a buyer should know."></textarea>
+        </label>
+
+        <h2>Photos</h2>
+        <label>Photo URLs — one per line, at least 1 *
+          <textarea name="photos" rows="4" placeholder="https://example.com/house-front.jpg&#10;https://example.com/living-room.jpg" required></textarea>
+        </label>
+
+        <p id="sell-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block">Submit House for Approval</button>
+      </form>
+
+      <div id="sell-success" class="success-box" hidden>
+        <h2>Thank you — your house was submitted.</h2>
+        <p>It is now waiting for approval and is not public yet. We may contact you on the phone number you gave.</p>
+        <button type="button" class="btn btn-light" data-nav="browse">Back to Browse</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MANAGE VIEW ============ -->
+  <section id="view-manage" class="view" hidden>
+    <div class="container">
+      <h1>Manage Listings</h1>
+      <p class="lead manage-note">Note: real admin login comes with Supabase Auth. For now, this Manage view works fully in local demo mode. When Supabase is connected, approve, reject and mark houses sold from the Supabase dashboard (Table Editor → houses) or with the service key — never put the service key on this website.</p>
+
+      <h2>Pending approval <span id="pending-count" class="pill"></span></h2>
+      <div id="pending-list" class="manage-list"></div>
+      <p id="pending-empty" class="muted" hidden>No houses are waiting for approval.</p>
+
+      <h2>Live listings</h2>
+      <div id="live-list" class="manage-list"></div>
+      <p id="live-empty" class="muted" hidden>No live listings yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p><strong>NaijaHomes</strong> — Houses for sale in Nigeria.</p>
+    <p>Enquiries on WhatsApp: <a href="https://wa.me/2347069329725" target="_blank" rel="noopener">+234 706 932 9725</a></p>
+    <p class="muted">Always inspect a house and verify its documents before paying.</p>
+  </div>
+</footer>
+
+<a class="float-whatsapp" href="https://wa.me/2347069329725?text=Hello%20NaijaHomes%2C%20I%20am%20looking%20for%20a%20house%20to%20buy%20in%20Nigeria." target="_blank" rel="noopener" aria-label="Chat on WhatsApp">WhatsApp</a>
+
+<script src="app.js"></script>
+</body>
+</html>
