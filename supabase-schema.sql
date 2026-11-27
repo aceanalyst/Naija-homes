@@ -27,6 +27,11 @@ create table if not exists public.houses (
   seller_phone text
 );
 
+-- Table privileges for the website's public (anon) key and for
+-- signed-in users. RLS policies below still control WHICH rows.
+grant select, insert on public.houses to anon;
+grant select, insert on public.houses to authenticated;
+
 -- Turn on Row Level Security (RLS). Without policies, the public
 -- (anon) key used by the website cannot read or write anything.
 alter table public.houses enable row level security;
