@@ -419,7 +419,7 @@
       if (isDemo) renderAll();
     }).catch(function (err) {
       console.error(err);
-      errorBox.textContent = "Sorry, the submission failed. Please check your connection and try again, or send the house details on WhatsApp.";
+      errorBox.textContent = "Sorry, the submission failed. Please check your connection and try again, or use the green Chat button below to send us the house details.";
       errorBox.hidden = false;
     });
   });
