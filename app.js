@@ -294,8 +294,19 @@
       return '<span class="spec">' + esc(s) + "</span>";
     }).join("");
 
+    var galleryHtml = "";
+    if (mainPhoto) {
+      galleryHtml = '<div class="gallery-wrap" id="gallery-wrap">' +
+        '<img id="gallery-main" class="gallery-main" src="' + esc(mainPhoto) + '" alt="' + esc(house.title || "House for sale") + '" draggable="false">' +
+        (photos.length > 1 ?
+          '<button type="button" class="gallery-nav gallery-prev" id="gallery-prev" aria-label="Previous photo">&#8249;</button>' +
+          '<button type="button" class="gallery-nav gallery-next" id="gallery-next" aria-label="Next photo">&#8250;</button>' +
+          '<span class="gallery-counter" id="gallery-counter">1 / ' + photos.length + "</span>" : "") +
+        "</div>";
+    }
+
     $("detail-content").innerHTML =
-      (mainPhoto ? '<img id="gallery-main" class="gallery-main" src="' + esc(mainPhoto) + '" alt="' + esc(house.title || "House for sale") + '">' : "") +
+      galleryHtml +
       thumbs +
       '<p class="detail-price">' + esc(formatPrice(house.price)) + "</p>" +
       '<h1 class="detail-title">' + esc(house.title || "House for sale") + "</h1>" +
@@ -304,13 +315,50 @@
       featuresHtml + docsHtml + descHtml;
 
     var main = $("gallery-main");
-    $("detail-content").querySelectorAll("[data-thumb]").forEach(function (thumb) {
-      thumb.addEventListener("click", function () {
-        if (main) main.src = thumb.getAttribute("data-thumb");
-        $("detail-content").querySelectorAll("[data-thumb]").forEach(function (t) { t.classList.remove("is-active"); });
-        thumb.classList.add("is-active");
+    var counter = $("gallery-counter");
+    var thumbEls = $("detail-content").querySelectorAll("[data-thumb]");
+    var current = 0;
+
+    function showPhoto(index) {
+      if (!photos.length) return;
+      current = (index + photos.length) % photos.length;
+      if (main) main.src = photos[current];
+      thumbEls.forEach(function (t, i) {
+        t.classList.toggle("is-active", i === current);
+        if (i === current && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" });
       });
+      if (counter) counter.textContent = (current + 1) + " / " + photos.length;
+    }
+
+    thumbEls.forEach(function (thumb, i) {
+      thumb.addEventListener("click", function () { showPhoto(i); });
     });
+
+    var prevBtn = $("gallery-prev");
+    var nextBtn = $("gallery-next");
+    if (prevBtn) prevBtn.addEventListener("click", function () { showPhoto(current - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { showPhoto(current + 1); });
+
+    var wrap = $("gallery-wrap");
+    if (wrap && photos.length > 1) {
+      var touchX = null;
+      var touchY = null;
+      wrap.addEventListener("touchstart", function (e) {
+        if (e.touches.length === 1) {
+          touchX = e.touches[0].clientX;
+          touchY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      wrap.addEventListener("touchend", function (e) {
+        if (touchX === null || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        var dy = e.changedTouches[0].clientY - touchY;
+        touchX = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          showPhoto(dx < 0 ? current + 1 : current - 1);
+        }
+      });
+    }
 
     $("detail-whatsapp-link").href = whatsappLink(house);
     $("detail-whatsapp-bar").hidden = false;
