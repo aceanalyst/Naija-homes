@@ -56,7 +56,7 @@ a{color:var(--green-dark)}
 .grid{display:grid;grid-template-columns:1fr;gap:16px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:left;padding:0;width:100%;font:inherit;color:inherit}
 .card img{width:100%;height:210px;object-fit:cover;background:var(--green-light)}
-.card-body{padding:14px 16px}
+.card-body{display:block;padding:16px}
 .card-price{font-size:1.3rem;font-weight:800;color:var(--green-dark);margin:0 0 4px}
 .card-title{font-weight:700;margin:0 0 4px;font-size:1.02rem}
 .card-loc{color:var(--muted);margin:0 0 8px;font-size:.92rem}
