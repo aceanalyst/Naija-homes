@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NaijaHomes — Houses for Sale in Nigeria</title>
 <meta name="description" content="NaijaHomes lists houses for sale across Nigeria. Browse approved houses and enquire today.">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
@@ -31,7 +31,7 @@
   <!-- ============ BROWSE VIEW ============ -->
   <section id="view-browse" class="view">
     <div class="hero">
-      <img class="hero-img" src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="A house for sale">
+      <img class="hero-img" src="https://lwbjxrmpygbhmaxgzwmj.supabase.co/storage/v1/object/public/house-photos/wtc-enugu-500m/photo-01.jpg" alt="A duplex for sale in Enugu">
       <div class="hero-overlay">
         <h1>Houses for Sale in Nigeria</h1>
         <p>Approved houses only. No payment on this site — enquire and inspect before you pay anything.</p>
@@ -43,7 +43,8 @@
     </div>
 
     <div class="container">
-      <form id="filters" class="filters">
+      <button type="button" id="filters-toggle" class="filters-toggle" aria-expanded="false">Filters ▾</button>
+      <form id="filters" class="filters" hidden>
         <label>
           City
           <select id="filter-city">
@@ -225,6 +226,6 @@
 
 <a class="float-whatsapp" href="https://wa.me/2347069329725?text=Hello%20NaijaHomes%2C%20I%20am%20looking%20for%20a%20house%20to%20buy%20in%20Nigeria." target="_blank" rel="noopener" aria-label="Chat with us">Chat</a>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

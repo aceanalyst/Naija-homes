@@ -251,8 +251,15 @@
     $(id).addEventListener("change", renderBrowse);
   });
   $("hero-search-btn").addEventListener("click", function () {
-    document.getElementById("filters").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("browse-count").scrollIntoView({ behavior: "smooth" });
     renderBrowse();
+  });
+  $("filters-toggle").addEventListener("click", function () {
+    var f = $("filters");
+    var open = f.hasAttribute("hidden");
+    if (open) { f.removeAttribute("hidden"); } else { f.setAttribute("hidden", ""); }
+    this.textContent = open ? "Filters ▴" : "Filters ▾";
+    this.setAttribute("aria-expanded", open ? "true" : "false");
   });
   $("filters-clear").addEventListener("click", function () {
     $("filter-search").value = "";
